@@ -68,22 +68,24 @@ struct StateCountdownPresentation: Equatable, Sendable {
 
 enum LifecycleStateBridge {
     static func normalize(_ rawValue: String) -> String {
-        switch rawValue.uppercased() {
-        case "LOCKED":
-            return "LOCK_SCREEN"
-        case "LOCKED_WITH_COUNTDOWN":
-            return "LOCK_SCREEN_WITH_TIMEOUT"
+        let state = rawValue.uppercased()
+        switch state {
+        case "LOCK_SCREEN", "LOCKED":
+            return "FULL_DEVICE_BLOCK"
+        case "LOCK_SCREEN_WITH_TIMEOUT", "LOCKED_WITH_COUNTDOWN":
+            return "FULL_DEVICE_BLOCK_WITH_TIMEOUT"
         case "LOGGED_OUT":
             return "LOGOUT"
         case "LOGGED_OUT_WITH_COUNTDOWN":
             return "LOGOUT_WITH_TIMEOUT"
         default:
-            return rawValue.uppercased()
+            return state
         }
     }
 
     static func helperAction(for rawValue: String) -> HelperDeviceAction? {
         switch normalize(rawValue) {
+        // Deprecated server states still switch user for existing rules.
         case "LOGOUT", "LOGOUT_WITH_TIMEOUT":
             return .switchUser
         default:

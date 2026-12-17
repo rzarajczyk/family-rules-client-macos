@@ -565,40 +565,18 @@ The legacy `APP_DISABLED` state only soft-disabled the running agent and the hel
 
 ## Device State Model
 
-There is currently a mismatch between Android and legacy desktop states.
-
-The macOS native client should support a unified state set:
+The native macOS client advertises these states in `POST /api/v2/client-info`:
 - `ACTIVE`
 - `BLOCK_RESTRICTED_APPS`
 - `BLOCK_RESTRICTED_APPS_WITH_TIMEOUT`
-- `LOCK_SCREEN`
-- `LOCK_SCREEN_WITH_TIMEOUT`
-- `LOGOUT`
-- `LOGOUT_WITH_TIMEOUT`
+- `FULL_DEVICE_BLOCK`
+- `FULL_DEVICE_BLOCK_WITH_TIMEOUT`
 
 ### Compatibility mapping
 
-Until the server is normalized, the macOS client should accept both old and new names.
-
-Map legacy desktop values as follows:
-- `LOCKED` -> `LOCK_SCREEN`
-- `LOCKED_WITH_COUNTDOWN` -> `LOCK_SCREEN_WITH_TIMEOUT`
-- `LOGGED_OUT` -> `LOGOUT`
-- `LOGGED_OUT_WITH_COUNTDOWN` -> `LOGOUT_WITH_TIMEOUT`
-
-### Required server-side changes
-
-The following state names are new and do not currently exist in the server's `availableStates` registry:
-- `LOCK_SCREEN`
-- `LOCK_SCREEN_WITH_TIMEOUT`
-- `LOGOUT`
-- `LOGOUT_WITH_TIMEOUT`
-
-The server team must add these to the `availableStates` registry before the macOS client can declare them in `client-info`. Until then, the macOS client must either:
-- use only the legacy names it knows the server already supports, or
-- negotiate carefully with the server team on rollout timing
-
-This is a required coordination item before the Phase 2 server state features go live.
+- `LOCK_SCREEN` and `LOCKED` map to `FULL_DEVICE_BLOCK`.
+- `LOCK_SCREEN_WITH_TIMEOUT` and `LOCKED_WITH_COUNTDOWN` map to `FULL_DEVICE_BLOCK_WITH_TIMEOUT`.
+- `LOGOUT` and `LOGOUT_WITH_TIMEOUT` are deprecated. The client accepts them for existing rules and omits them from `client-info`. It also accepts their older aliases `LOGGED_OUT` and `LOGGED_OUT_WITH_COUNTDOWN`.
 
 ### State semantics
 
@@ -617,18 +595,18 @@ This is a required coordination item before the Phase 2 server state features go
 - after timeout, arm app blocker
 - default timeout is 60 seconds unless later made server-configurable
 
-#### `LOCK_SCREEN`
-- invoke real macOS session lock via helper
-- if needed, show FamilyRules overlay while the lock is being executed
+#### `FULL_DEVICE_BLOCK`
+- show the FamilyRules lock overlay across all displays
 
-#### `LOCK_SCREEN_WITH_TIMEOUT`
+#### `FULL_DEVICE_BLOCK_WITH_TIMEOUT`
 - show countdown
-- then perform `LOCK_SCREEN`
+- use a positive duration in seconds from `extra`, or 60 seconds by default
+- then apply `FULL_DEVICE_BLOCK`
 
-#### `LOGOUT`
-- invoke real logout via helper
+#### `LOGOUT` (deprecated)
+- switch to the macOS login window
 
-#### `LOGOUT_WITH_TIMEOUT`
+#### `LOGOUT_WITH_TIMEOUT` (deprecated)
 - show countdown
 - then perform `LOGOUT`
 
@@ -715,23 +693,19 @@ Overlay-first behavior is preferred over kill-only behavior because it:
 - explains what happened
 - gives the child a safe escape path
 
-## Real Lock vs FamilyRules Overlay
-
-The implementation must distinguish clearly between:
+## App blocking and full device blocking
 
 ### Restricted-app lockscreen
 
 This is a FamilyRules fullscreen overlay that blocks access to a specific app and offers "Minimize all windows".
 
-### `LOCK_SCREEN`
+### `FULL_DEVICE_BLOCK`
 
-This means a real macOS session lock.
+This covers all displays with the FamilyRules lock overlay.
 
-### `LOGOUT`
+### `LOGOUT` (deprecated)
 
-This means a real macOS logout.
-
-The old Python desktop behavior blurred some of these distinctions. The native macOS client should implement them explicitly and correctly.
+This switches to the macOS login window and keeps the session open.
 
 ## All My Devices
 

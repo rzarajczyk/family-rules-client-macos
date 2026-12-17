@@ -35,6 +35,13 @@ final class SyncControllerTests: XCTestCase {
         XCTAssertEqual(controller.lastDeviceState, "ACTIVE")
         let lastClientInfoPayloadValue = await client.lastClientInfoPayload()
         let lastClientInfoPayload = try XCTUnwrap(lastClientInfoPayloadValue)
+        XCTAssertEqual(lastClientInfoPayload.availableStates.map(\.deviceState), [
+            "ACTIVE",
+            "FULL_DEVICE_BLOCK",
+            "FULL_DEVICE_BLOCK_WITH_TIMEOUT",
+            "BLOCK_RESTRICTED_APPS",
+            "BLOCK_RESTRICTED_APPS_WITH_TIMEOUT",
+        ])
         XCTAssertEqual(
             lastClientInfoPayload.capabilities,
             SyncController.advertisedCapabilities(nowPlayingCliInstalled: NowPlayingCliTool.isInstalled)

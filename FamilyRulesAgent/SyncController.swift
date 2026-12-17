@@ -195,29 +195,15 @@ final class SyncController: ObservableObject {
                     arguments: nil
                 ),
                 AvailableStatePayload(
-                    deviceState: "LOCK_SCREEN",
+                    deviceState: "FULL_DEVICE_BLOCK",
                     title: "Lock Screen",
                     icon: nil,
                     description: nil,
                     arguments: nil
                 ),
                 AvailableStatePayload(
-                    deviceState: "LOCK_SCREEN_WITH_TIMEOUT",
+                    deviceState: "FULL_DEVICE_BLOCK_WITH_TIMEOUT",
                     title: "Lock Screen With Countdown",
-                    icon: nil,
-                    description: nil,
-                    arguments: ["seconds"]
-                ),
-                AvailableStatePayload(
-                    deviceState: "LOGOUT",
-                    title: "Logout",
-                    icon: nil,
-                    description: nil,
-                    arguments: nil
-                ),
-                AvailableStatePayload(
-                    deviceState: "LOGOUT_WITH_TIMEOUT",
-                    title: "Logout With Countdown",
                     icon: nil,
                     description: nil,
                     arguments: ["seconds"]

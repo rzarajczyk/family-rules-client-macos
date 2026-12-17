@@ -3,20 +3,35 @@ import XCTest
 
 @MainActor
 final class DeviceStateControllerTests: XCTestCase {
+    func testImmediateFullDeviceBlockAcceptsCurrentAndLegacyStateNames() {
+        let controller = DeviceStateController(helperClient: HelperLifecycleClientActionStub())
+
+        for state in ["FULL_DEVICE_BLOCK", "LOCK_SCREEN", "LOCKED"] {
+            controller.clear()
+            controller.apply(rawState: state, extra: nil)
+
+            XCTAssertEqual(controller.normalizedState, "FULL_DEVICE_BLOCK")
+            XCTAssertEqual(controller.statusDescription, String.localized("Screen Locked"))
+            XCTAssertNil(controller.countdownPresentation)
+        }
+    }
+
     func testLegacyLockCountdownStateNormalizesWithoutExecutingHelperAction() async throws {
         let helperClient = HelperLifecycleClientActionStub()
         let controller = DeviceStateController(
             helperClient: helperClient,
-            countdownDurationProvider: { _, _ in 2 },
             sleep: { _ in }
         )
 
-        controller.apply(rawState: "LOCKED_WITH_COUNTDOWN", extra: nil)
+        controller.apply(rawState: "LOCKED_WITH_COUNTDOWN", extra: "2")
+        XCTAssertEqual(controller.countdownPresentation?.secondsRemaining, 2)
+        XCTAssertTrue(controller.shouldPresentCompactCountdown)
         try await Task.sleep(for: .milliseconds(50))
 
-        XCTAssertEqual(controller.normalizedState, "LOCK_SCREEN")
+        XCTAssertEqual(controller.normalizedState, "FULL_DEVICE_BLOCK")
         XCTAssertEqual(controller.statusDescription, String.localized("Screen Locked"))
         XCTAssertNil(controller.countdownPresentation)
+        XCTAssertFalse(controller.shouldPresentCompactCountdown)
         let requests = await helperClient.recordedRequests()
         XCTAssertTrue(requests.isEmpty)
     }
@@ -71,12 +86,13 @@ final class DeviceStateControllerTests: XCTestCase {
             now: { now.value }
         )
 
-        controller.apply(rawState: "LOCK_SCREEN_WITH_TIMEOUT", extra: nil)
+        controller.apply(rawState: "FULL_DEVICE_BLOCK_WITH_TIMEOUT", extra: nil)
         XCTAssertEqual(controller.countdownPresentation?.secondsRemaining, 60)
 
         now.advance(by: 17)
         controller.apply(rawState: "LOCK_SCREEN_WITH_TIMEOUT", extra: nil)
 
+        XCTAssertEqual(controller.normalizedState, "FULL_DEVICE_BLOCK_WITH_TIMEOUT")
         XCTAssertEqual(controller.countdownPresentation?.secondsRemaining, 43)
         XCTAssertEqual(
             controller.statusDescription,

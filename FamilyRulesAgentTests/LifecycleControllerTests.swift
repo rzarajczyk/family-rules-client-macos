@@ -35,7 +35,7 @@ final class LifecycleControllerTests: XCTestCase {
         )
 
         controller.start(registration: registration)
-        controller.updateServerDeviceState("LOCK_SCREEN", extra: nil)
+        controller.updateServerDeviceState("FULL_DEVICE_BLOCK", extra: nil)
         try await waitForUpdateCount(helperClient, count: 2)
 
         controller.stop()
@@ -64,11 +64,11 @@ final class LifecycleControllerTests: XCTestCase {
         controller.updateServerDeviceState("LOCKED_WITH_COUNTDOWN", extra: "30")
         try await waitForUpdateCount(helperClient, count: 2)
 
-        XCTAssertEqual(controller.lastObservedDeviceState, "LOCK_SCREEN_WITH_TIMEOUT")
+        XCTAssertEqual(controller.lastObservedDeviceState, "FULL_DEVICE_BLOCK_WITH_TIMEOUT")
         XCTAssertEqual(controller.statusDescription, "Locking in 30s")
         let payload4 = await helperClient.lastPayload()
         let lastPayload4 = try XCTUnwrap(payload4)
-        XCTAssertEqual(lastPayload4.lastObservedDeviceState, "LOCK_SCREEN_WITH_TIMEOUT")
+        XCTAssertEqual(lastPayload4.lastObservedDeviceState, "FULL_DEVICE_BLOCK_WITH_TIMEOUT")
     }
 
     func testRefreshDiagnosticsPopulatesHelperStatusDescription() async throws {

@@ -302,7 +302,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func updateStateWindow() {
         let snapshot = activityMonitor.usageSnapshot
-        let lockScreenActive = lifecycleController.normalizedState == "LOCK_SCREEN"
+        let lockScreenActive = lifecycleController.normalizedState == "FULL_DEVICE_BLOCK"
         let blockedAppIdentifiers = syncController.blockedAppIdentifiers.union(temporaryBlockedApp.map { [$0.appPath] } ?? [])
         let blockedAppNames = syncController.blockedAppNames.merging(temporaryBlockedApp.map { [$0.appPath: $0.appName ?? $0.appPath] } ?? [:]) { _, new in new }
         let restrictedAppIdentifier = restrictedAppEnforcementState.reconcile(
@@ -513,7 +513,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func startLockScreenTest() {
-        startTemporaryStateTest(rawState: "LOCK_SCREEN", extra: nil, durationSeconds: 30)
+        startTemporaryStateTest(rawState: "FULL_DEVICE_BLOCK", extra: nil, durationSeconds: 30)
     }
 
     private func startBlockRestrictedAppsTest() {

@@ -88,13 +88,13 @@ final class DeviceStateController: ObservableObject, DeviceStateControlling {
         case "BLOCK_RESTRICTED_APPS":
             statusDescription = "Blocking Restricted Apps"
             restrictedAppBlockingEnabled = true
-        case "LOCK_SCREEN":
+        case "FULL_DEVICE_BLOCK":
             statusDescription = String.localized("Screen Locked")
         case "LOGOUT":
             statusDescription = "Switching User"
             shouldEnforceSwitchUserLoop = true
             executeHelperAction(for: normalized)
-        case "BLOCK_RESTRICTED_APPS_WITH_TIMEOUT", "LOCK_SCREEN_WITH_TIMEOUT", "LOGOUT_WITH_TIMEOUT":
+        case "BLOCK_RESTRICTED_APPS_WITH_TIMEOUT", "FULL_DEVICE_BLOCK_WITH_TIMEOUT", "LOGOUT_WITH_TIMEOUT":
             let seconds = max(1, countdownDurationProvider(normalized, extra))
             statusDescription = countdownStatusDescription(for: normalized, secondsRemaining: seconds)
             startCountdown(for: normalized, secondsRemaining: seconds)
@@ -122,7 +122,7 @@ final class DeviceStateController: ObservableObject, DeviceStateControlling {
         activeCountdownState = normalized
         countdownDeadline = now().addingTimeInterval(TimeInterval(secondsRemaining))
         countdownPresentation = countdownPresentation(for: normalized, secondsRemaining: secondsRemaining)
-        shouldPresentCompactCountdown = normalized == "LOCK_SCREEN_WITH_TIMEOUT" || normalized == "LOGOUT_WITH_TIMEOUT"
+        shouldPresentCompactCountdown = normalized == "FULL_DEVICE_BLOCK_WITH_TIMEOUT" || normalized == "LOGOUT_WITH_TIMEOUT"
 
         countdownTask = Task { [weak self] in
             guard let self else { return }
@@ -160,8 +160,8 @@ final class DeviceStateController: ObservableObject, DeviceStateControlling {
                 self.statusDescription = "Blocking Restricted Apps"
                 self.restrictedAppBlockingEnabled = true
                 self.onRestrictedAppBlockingActivated?()
-            case "LOCK_SCREEN_WITH_TIMEOUT":
-                self.normalizedState = "LOCK_SCREEN"
+            case "FULL_DEVICE_BLOCK_WITH_TIMEOUT":
+                self.normalizedState = "FULL_DEVICE_BLOCK"
                 self.statusDescription = String.localized("Screen Locked")
             case "LOGOUT_WITH_TIMEOUT":
                 self.normalizedState = "LOGOUT"
@@ -184,7 +184,7 @@ final class DeviceStateController: ObservableObject, DeviceStateControlling {
 
         countdownPresentation = countdownPresentation(for: normalized, secondsRemaining: secondsRemaining)
         statusDescription = countdownStatusDescription(for: normalized, secondsRemaining: secondsRemaining)
-        shouldPresentCompactCountdown = normalized == "LOCK_SCREEN_WITH_TIMEOUT" || normalized == "LOGOUT_WITH_TIMEOUT"
+        shouldPresentCompactCountdown = normalized == "FULL_DEVICE_BLOCK_WITH_TIMEOUT" || normalized == "LOGOUT_WITH_TIMEOUT"
         return true
     }
 
@@ -230,7 +230,7 @@ final class DeviceStateController: ObservableObject, DeviceStateControlling {
                 message: "Open restricted apps will be blocked when the countdown finishes.",
                 secondsRemaining: secondsRemaining
             )
-        case "LOCK_SCREEN_WITH_TIMEOUT":
+        case "FULL_DEVICE_BLOCK_WITH_TIMEOUT":
             return StateCountdownPresentation(
                 title: String.localized("Screen lock scheduled"),
                 message: String.localized("Save your work before the screen locks."),
@@ -249,7 +249,7 @@ final class DeviceStateController: ObservableObject, DeviceStateControlling {
         switch normalized {
         case "BLOCK_RESTRICTED_APPS_WITH_TIMEOUT":
             return "Blocking restricted apps in \(secondsRemaining)s"
-        case "LOCK_SCREEN_WITH_TIMEOUT":
+        case "FULL_DEVICE_BLOCK_WITH_TIMEOUT":
             return String(format: String.localized("Locking in %ds"), secondsRemaining)
         default:
             return "Switching user in \(secondsRemaining)s"
@@ -266,7 +266,7 @@ final class DeviceStateController: ObservableObject, DeviceStateControlling {
         switch state {
         case "BLOCK_RESTRICTED_APPS_WITH_TIMEOUT":
             return 60
-        case "LOCK_SCREEN_WITH_TIMEOUT", "LOGOUT_WITH_TIMEOUT":
+        case "FULL_DEVICE_BLOCK_WITH_TIMEOUT", "LOGOUT_WITH_TIMEOUT":
             return 60
         default:
             return 0
